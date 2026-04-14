@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DropVault — Trending Products, Delivered Fast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            dv: {
+              orange: '#F97316',
+              'orange-light': '#FB923C',
+              'orange-dark': '#EA580C',
+              'orange-glow': 'rgba(249,115,22,0.3)',
+              black: '#000000',
+              dark: '#0A0A0A',
+              'dark-elevated': '#141414',
+              'dark-card': '#1C1C1C',
+              'dark-highlight': '#262626',
+              gray: '#A3A3A3',
+              'gray-light': '#737373',
+              white: '#FFFFFF',
+              red: '#EF4444',
+              green: '#22C55E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes bar-bounce {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(249,115,22,0.2); }
+      50% { box-shadow: 0 0 40px rgba(249,115,22,0.5); }
+    }
+    @keyframes badge-shine {
+      0% { left: -100%; }
+      100% { left: 200%; }
+    }
+    @keyframes count-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes truck-move {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
+    .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.2s; }
+    .stagger-3 { transition-delay: 0.3s; }
+    .stagger-4 { transition-delay: 0.4s; }
+    .stagger-5 { transition-delay: 0.5s; }
+
+    .product-card { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .product-card:hover { transform: translateY(-8px); }
+    .product-card:hover .product-img { transform: scale(1.08); }
+    .product-card:hover .quick-add { opacity: 1; transform: translateY(0); }
+    .product-img { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+    .quick-add { opacity: 0; transform: translateY(10px); transition: all 0.3s ease; }
+
+    .nav-blur { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); background: rgba(0,0,0,0.8); }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #F97316, #FB923C, #FDBA74);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .orange-glow { box-shadow: 0 0 60px rgba(249,115,22,0.25), 0 0 120px rgba(249,115,22,0.08); }
+
+    .hero-mesh {
+      background:
+        radial-gradient(ellipse 80% 60% at 30% -10%, rgba(249,115,22,0.2), transparent),
+        radial-gradient(ellipse 50% 40% at 80% 60%, rgba(234,88,12,0.1), transparent),
+        radial-gradient(ellipse 60% 50% at 10% 80%, rgba(249,115,22,0.08), transparent);
+    }
+
+    .mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .toast { animation: fadeInUp 0.4s ease-out, fadeIn 0.4s ease-out; }
+    .toast.hiding { animation: fadeOut 0.3s ease-in forwards; }
+    @keyframes fadeOut { to { opacity: 0; transform: translateY(10px); } }
+
+    .marquee-track { animation: marquee 25s linear infinite; }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    .badge-shine { position: relative; overflow: hidden; }
+    .badge-shine::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      animation: badge-shine 3s ease-in-out infinite;
+    }
+
+    .review-card { transition: all 0.3s ease; }
+    .review-card:hover { background: #1C1C1C !important; }
+
+    .feature-icon { transition: all 0.3s ease; }
+    .feature-card:hover .feature-icon { box-shadow: 0 0 30px rgba(249,115,22,0.35); transform: scale(1.1); }
+
+    .cart-badge { animation: count-pulse 0.3s ease; }
+
+    .urgency-bar {
+      background: linear-gradient(90deg, #EA580C, #F97316, #FB923C, #F97316, #EA580C);
+      background-size: 200% 100%;
+      animation: gradient-shift 3s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    /* Star rating */
+    .star { color: #F97316; }
+    .star-empty { color: #404040; }
+  </style>
+</head>
+<body class="font-inter">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3"></div>
+
+  <!-- Urgency Top Bar -->
+  <div class="urgency-bar text-center py-2 px-4 relative z-[60]">
+    <p class="text-white text-xs font-bold tracking-wide flex items-center justify-center gap-2">
+      <iconify-icon icon="lucide:zap" class="text-sm"></iconify-icon>
+      FLASH SALE — Up to 60% OFF everything · Ends in
+      <span id="countdown" class="font-mono font-extrabold underline underline-offset-2">02:47:33</span>
+      <iconify-icon icon="lucide:zap" class="text-sm"></iconify-icon>
+    </p>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-[32px] left-0 right-0 z-50 nav-blur border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 bg-dv-orange rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:package" class="text-white text-lg"></iconify-icon>
+        </div>
+        <span class="text-white font-extrabold text-lg tracking-tight">Drop<span class="text-dv-orange">Vault</span></span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#products" class="text-dv-gray text-sm font-medium hover:text-white transition-colors">Shop</a>
+        <a href="#features" class="text-dv-gray text-sm font-medium hover:text-white transition-colors">Why Us</a>
+        <a href="#reviews" class="text-dv-gray text-sm font-medium hover:text-white transition-colors">Reviews</a>
+        <a href="#faq" class="text-dv-gray text-sm font-medium hover:text-white transition-colors">FAQ</a>
+      </div>
+
+      <div class="hidden md:flex items-center gap-5">
+        <button class="text-dv-gray hover:text-white transition-colors">
+          <iconify-icon icon="lucide:search" class="text-xl"></iconify-icon>
+        </button>
+        <button class="text-dv-gray hover:text-white transition-colors">
+          <iconify-icon icon="lucide:user" class="text-xl"></iconify-icon>
+        </button>
+        <button onclick="toggleCart()" class="relative text-dv-gray hover:text-white transition-colors">
+          <iconify-icon icon="lucide:shopping-bag" class="text-xl"></iconify-icon>
+          <span id="cart-count" class="absolute -top-2 -right-2 w-4 h-4 bg-dv-orange text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+
+      <button id="menu-toggle" class="md:hidden text-white p-2" onclick="toggleMobileMenu()">
+        <iconify-icon icon="lucide:menu" class="text-2xl"></iconify-icon>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 bottom-0 w-72 bg-dv-dark-elevated z-[60] p-6 flex flex-col">
+    <div class="flex justify-between items-center mb-10">
+      <span class="text-white font-bold text-lg">Menu</span>
+      <button onclick="toggleMobileMenu()" class="text-white p-2"><iconify-icon icon="lucide:x" class="text-2xl"></iconify-icon></button>
+    </div>
+    <div class="flex flex-col gap-6">
+      <a href="#products" onclick="toggleMobileMenu()" class="text-dv-gray text-base font-medium hover:text-white transition-colors">Shop</a>
+      <a href="#features" onclick="toggleMobileMenu()" class="text-dv-gray text-base font-medium hover:text-white transition-colors">Why Us</a>
+      <a href="#reviews" onclick="toggleMobileMenu()" class="text-dv-gray text-base font-medium hover:text-white transition-colors">Reviews</a>
+      <a href="#faq" onclick="toggleMobileMenu()" class="text-dv-gray text-base font-medium hover:text-white transition-colors">FAQ</a>
+    </div>
+    <div class="mt-auto flex flex-col gap-3">
+      <button onclick="showToast('Opening cart...'); toggleMobileMenu();" class="w-full py-3 bg-dv-orange rounded-full text-white text-sm font-bold hover:bg-dv-orange-light transition-colors flex items-center justify-center gap-2">
+        <iconify-icon icon="lucide:shopping-bag" class="text-base"></iconify-icon> Cart (<span class="mobile-cart-count">0</span>)
+      </button>
+    </div>
+  </div>
+  <div id="mobile-overlay" class="fixed inset-0 bg-black/60 z-[55] hidden" onclick="toggleMobileMenu()"></div>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-overlay" class="fixed inset-0 bg-black/60 z-[70] hidden" onclick="toggleCart()"></div>
+  <div id="cart-sidebar" class="fixed top-0 right-0 bottom-0 w-80 md:w-96 bg-dv-dark-elevated z-[75] transform translate-x-full transition-transform duration-400 flex flex-col" style="transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+    <div class="flex items-center justify-between p-6 border-b border-white/5">
+      <h3 class="text-white font-bold text-lg">Your Cart</h3>
+      <button onclick="toggleCart()" class="text-dv-gray hover:text-white transition-colors"><iconify-icon icon="lucide:x" class="text-xl"></iconify-icon></button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+      <div id="cart-empty" class="flex flex-col items-center justify-center h-full text-center">
+        <iconify-icon icon="lucide:shopping-bag" class="text-5xl text-white/10 mb-4"></iconify-icon>
+        <p class="text-dv-gray text-sm">Your cart is empty</p>
+        <p class="text-dv-gray-light text-xs mt-1">Add some products to get started</p>
+      </div>
+      <div id="cart-list" class="space-y-4 hidden"></div>
+    </div>
+    <div id="cart-footer" class="p-6 border-t border-white/5 hidden">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-dv-gray text-sm">Subtotal</span>
+        <span class="text-white font-bold text-lg" id="cart-total">$0.00</span>
+      </div>
+      <button onclick="showToast('Proceeding to checkout...')" class="w-full py-3.5 bg-dv-orange hover:bg-dv-orange-light rounded-full text-white font-bold transition-colors">
+        Checkout
+      </button>
+      <p class="text-dv-gray-light text-[11px] text-center mt-3">Free shipping on orders over $50</p>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center hero-mesh overflow-hidden pt-[96px]">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute top-[20%] left-[8%] w-3 h-3 bg-dv-orange/30 rounded-full" style="animation: float 5s ease-in-out infinite;"></div>
+      <div class="absolute top-[40%] right-[12%] w-2 h-2 bg-dv-orange/20 rounded-full" style="animation: float 7s ease-in-out infinite 1s;"></div>
+      <div class="absolute bottom-[25%] left-[30%] w-4 h-4 bg-dv-orange/15 rounded-full" style="animation: float 6s ease-in-out infinite 2s;"></div>
+      <div class="absolute top-[70%] right-[25%] w-2 h-2 bg-dv-orange/25 rounded-full" style="animation: float 8s ease-in-out infinite 0.5s;"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <!-- Left Content -->
+      <div>
+        <div class="badge-shine inline-flex items-center gap-2 bg-dv-orange/10 border border-dv-orange/20 rounded-full px-4 py-1.5 mb-6" style="animation: fadeInUp 0.6s ease-out both;">
+          <iconify-icon icon="lucide:flame" class="text-dv-orange text-sm"></iconify-icon>
+          <span class="text-dv-orange text-xs font-semibold tracking-wide uppercase">Trending Now</span>
+        </div>
+
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[0.95] mb-6" style="animation: fadeInUp 0.8s ease-out 0.15s both;">
+          Discover products<br>you'll <span class="gradient-text">actually love</span>
+        </h1>
+
+        <p class="text-dv-gray text-lg md:text-xl max-w-lg mb-8 leading-relaxed" style="animation: fadeInUp 0.8s ease-out 0.3s both;">
+          Curated trending products at unbeatable prices. Free shipping worldwide, 30-day returns, and secure checkout.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-10" style="animation: fadeInUp 0.8s ease-out 0.45s both;">
+          <a href="#products" class="group bg-dv-orange hover:bg-dv-orange-light text-white font-bold text-base px-8 py-3.5 rounded-full transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(249,115,22,0.4)] flex items-center gap-2">
+            Shop Now
+            <iconify-icon icon="lucide:arrow-right" class="text-lg group-hover:translate-x-1 transition-transform"></iconify-icon>
+          </a>
+          <a href="#features" class="group text-dv-gray hover:text-white font-medium text-base flex items-center gap-2 transition-colors">
+            <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white/40 transition-colors">
+              <iconify-icon icon="lucide:play" class="text-sm ml-0.5"></iconify-icon>
+            </div>
+            See how it works
+          </a>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="flex items-center gap-6 flex-wrap" style="animation: fadeInUp 0.8s ease-out 0.6s both;">
+          <div class="flex items-center gap-2 text-dv-gray text-xs">
+            <iconify-icon icon="lucide:truck" class="text-dv-orange text-base"></iconify-icon>
+            Free Shipping
+          </div>
+          <div class="flex items-center gap-2 text-dv-gray text-xs">
+            <iconify-icon icon="lucide:shield-check" class="text-dv-orange text-base"></iconify-icon>
+            Secure Payment
+          </div>
+          <div class="flex items-center gap-2 text-dv-gray text-xs">
+            <iconify-icon icon="lucide:refresh-cw" class="text-dv-orange text-base"></iconify-icon>
+            30-Day Returns
+          </div>
+          <div class="flex items-center gap-2 text-dv-gray text-xs">
+            <iconify-icon icon="lucide:star" class="text-dv-orange text-base"></iconify-icon>
+            4.9/5 Rating
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Hero Product -->
+      <div class="relative" style="animation: fadeInUp 1s ease-out 0.4s both;">
+        <div class="absolute -inset-8 bg-dv-orange/10 rounded-[3rem] blur-[80px]"></div>
+        <div class="relative bg-dv-dark-elevated rounded-3xl overflow-hidden border border-white/5 orange-glow">
+          <!-- Product image -->
+          <div class="relative aspect-square overflow-hidden">
+            <img src="https://picsum.photos/seed/hero-product-drop/800/800.jpg" alt="Featured Product" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-dv-dark-elevated via-transparent to-transparent"></div>
+            <!-- Sale badge -->
+            <div class="absolute top-4 left-4 bg-dv-red text-white text-xs font-bold px-3 py-1.5 rounded-full">
+              -60% OFF
+            </div>
+            <!-- Wishlist -->
+            <button onclick="showToast('Added to wishlist!')" class="absolute top-4 right-4 w-10 h-10 bg-black/40 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/60 transition-colors">
+              <iconify-icon icon="lucide:heart" class="text-white text-lg"></iconify-icon>
+            </button>
+          </div>
+          <!-- Product info -->
+          <div class="p-6 -mt-16 relative z-10">
+            <div class="flex items-center gap-1 mb-2">
+              <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+              <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+              <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+              <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+              <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+              <span class="text-dv-gray text-xs ml-1">(2,847 reviews)</span>
+            </div>
+            <h3 class="text-white text-xl font-bold mb-1">Pro Wireless Earbuds X1</h3>
+            <p class="text-dv-gray text-sm mb-4">Premium noise-cancelling · 48h battery · IPX7 waterproof</p>
+            <div class="flex items-center gap-3 mb-5">
+              <span class="text-white text-2xl font-extrabold">$29.99</span>
+              <span class="text-dv-gray-light text-base line-through">$74.99</span>
+              <span class="bg-dv-red/15 text-dv-red text-xs font-bold px-2 py-0.5 rounded">SAVE $45</span>
+            </div>
+            <button onclick="addToCart('Pro Wireless Earbuds X1', 29.99, 'hero-product-drop')" class="w-full py-3.5 bg-dv-orange hover:bg-dv-orange-light rounded-full text-white font-bold transition-all hover:shadow-[0_0_30px_rgba(249,115,22,0.3)] flex items-center justify-center gap-2">
+              <iconify-icon icon="lucide:shopping-bag" class="text-lg"></iconify-icon>
+              Add to Cart
+            </button>
+            <!-- Stock warning -->
+            <div class="flex items-center gap-2 mt-3 justify-center">
+              <div class="w-2 h-2 bg-dv-red rounded-full animate-pulse"></div>
+              <span class="text-dv-red text-xs font-medium">Only 12 left in stock — order soon!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof Bar -->
+  <div class="py-5 border-y border-white/5 bg-dv-dark overflow-hidden">
+    <div class="flex whitespace-nowrap">
+      <div class="marquee-track flex items-center gap-10 pr-10">
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:users" class="text-dv-orange/40"></iconify-icon> 50,000+ Happy Customers</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:package-check" class="text-dv-orange/40"></iconify-icon> 200,000+ Orders Shipped</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:globe" class="text-dv-orange/40"></iconify-icon> Ships to 150+ Countries</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:star" class="text-dv-orange/40"></iconify-icon> 4.9/5 Average Rating</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:clock" class="text-dv-orange/40"></iconify-icon> 7-15 Day Delivery</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:shield-check" class="text-dv-orange/40"></iconify-icon> SSL Encrypted Checkout</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:users" class="text-dv-orange/40"></iconify-icon> 50,000+ Happy Customers</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:package-check" class="text-dv-orange/40"></iconify-icon> 200,000+ Orders Shipped</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:globe" class="text-dv-orange/40"></iconify-icon> Ships to 150+ Countries</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:star" class="text-dv-orange/40"></iconify-icon> 4.9/5 Average Rating</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:clock" class="text-dv-orange/40"></iconify-icon> 7-15 Day Delivery</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:shield-check" class="text-dv-orange/40"></iconify-icon> SSL Encrypted Checkout</span>
+      </div>
+      <div class="marquee-track flex items-center gap-10 pr-10" aria-hidden="true">
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:users" class="text-dv-orange/40"></iconify-icon> 50,000+ Happy Customers</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:package-check" class="text-dv-orange/40"></iconify-icon> 200,000+ Orders Shipped</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:globe" class="text-dv-orange/40"></iconify-icon> Ships to 150+ Countries</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:star" class="text-dv-orange/40"></iconify-icon> 4.9/5 Average Rating</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:clock" class="text-dv-orange/40"></iconify-icon> 7-15 Day Delivery</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:shield-check" class="text-dv-orange/40"></iconify-icon> SSL Encrypted Checkout</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:users" class="text-dv-orange/40"></iconify-icon> 50,000+ Happy Customers</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:package-check" class="text-dv-orange/40"></iconify-icon> 200,000+ Orders Shipped</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:globe" class="text-dv-orange/40"></iconify-icon> Ships to 150+ Countries</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:star" class="text-dv-orange/40"></iconify-icon> 4.9/5 Average Rating</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:clock" class="text-dv-orange/40"></iconify-icon> 7-15 Day Delivery</span>
+        <span class="text-white/10">✦</span>
+        <span class="text-dv-gray/40 text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:shield-check" class="text-dv-orange/40"></iconify-icon> SSL Encrypted Checkout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features / Why Us -->
+  <section id="features" class="py-24 md:py-32 bg-dv-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 animate-on-scroll">
+        <p class="text-dv-orange text-sm font-semibold uppercase tracking-wider mb-4">Why DropVault</p>
+        <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">Shopping that <span class="gradient-text">actually works</span></h2>
+        <p class="text-dv-gray text-lg max-w-xl mx-auto">No gimmicks. No hidden fees. Just great products delivered to your door.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="feature-card animate-on-scroll stagger-1 bg-dv-dark-elevated rounded-2xl p-6 border border-white/5 hover:border-dv-orange/20 transition-all cursor-pointer text-center">
+          <div class="feature-icon w-14 h-14 bg-dv-orange/10 rounded-2xl flex items-center justify-center mb-5 mx-auto">
+            <iconify-icon icon="lucide:truck" class="text-dv-orange text-2xl"></iconify-icon>
+          </div>
+          <h3 class="text-white text-base font-bold mb-2">Free Worldwide Shipping</h3>
+          <p class="text-dv-gray text-sm leading-relaxed">On every order, no minimum. Delivered in 7-15 business days to 150+ countries.</p>
+        </div>
+        <div class="feature-card animate-on-scroll stagger-2 bg-dv-dark-elevated rounded-2xl p-6 border border-white/5 hover:border-dv-orange/20 transition-all cursor-pointer text-center">
+          <div class="feature-icon w-14 h-14 bg-dv-orange/10 rounded-2xl flex items-center justify-center mb-5 mx-auto">
+            <iconify-icon icon="lucide:shield-check" class="text-dv-orange text-2xl"></iconify-icon>
+          </div>
+          <h3 class="text-white text-base font-bold mb-2">Buyer Protection</h3>
+          <p class="text-dv-gray text-sm leading-relaxed">Full refund if your item doesn't arrive or doesn't match the description.</p>
+        </div>
+        <div class="feature-card animate-on-scroll stagger-3 bg-dv-dark-elevated rounded-2xl p-6 border border-white/5 hover:border-dv-orange/20 transition-all cursor-pointer text-center">
+          <div class="feature-icon w-14 h-14 bg-dv-orange/10 rounded-2xl flex items-center justify-center mb-5 mx-auto">
+            <iconify-icon icon="lucide:refresh-cw" class="text-dv-orange text-2xl"></iconify-icon>
+          </div>
+          <h3 class="text-white text-base font-bold mb-2">30-Day Returns</h3>
+          <p class="text-dv-gray text-sm leading-relaxed">Not satisfied? Return any item within 30 days for a hassle-free refund.</p>
+        </div>
+        <div class="feature-card animate-on-scroll stagger-4 bg-dv-dark-elevated rounded-2xl p-6 border border-white/5 hover:border-dv-orange/20 transition-all cursor-pointer text-center">
+          <div class="feature-icon w-14 h-14 bg-dv-orange/10 rounded-2xl flex items-center justify-center mb-5 mx-auto">
+            <iconify-icon icon="lucide:lock" class="text-dv-orange text-2xl"></iconify-icon>
+          </div>
+          <h3 class="text-white text-base font-bold mb-2">Secure Checkout</h3>
+          <p class="text-dv-gray text-sm leading-relaxed">256-bit SSL encryption. We accept all major cards, PayPal, Apple Pay & more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="products" class="py-24 md:py-32 bg-dv-dark">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-end justify-between mb-10 animate-on-scroll">
+        <div>
+          <p class="text-dv-orange text-sm font-semibold uppercase tracking-wider mb-4">Best Sellers</p>
+          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight">Trending products</h2>
+        </div>
+        <a href="#" class="hidden md:flex items-center gap-1 text-dv-gray text-sm font-bold hover:text-white transition-colors">
+          View all <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" id="product-grid">
+        <!-- Products injected by JS -->
+      </div>
+
+      <div class="text-center mt-12 animate-on-scroll">
+        <button onclick="showToast('Loading more products...')" class="group border border-white/10 hover:border-dv-orange/30 text-white font-bold px-10 py-3.5 rounded-full transition-all hover:bg-dv-orange/5 flex items-center gap-2 mx-auto">
+          Load More Products
+          <iconify-icon icon="lucide:chevron-down" class="text-lg group-hover:translate-y-0.5 transition-transform"></iconify-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews Section -->
+  <section id="reviews" class="py-24 md:py-32 bg-dv-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 animate-on-scroll">
+        <p class="text-dv-orange text-sm font-semibold uppercase tracking-wider mb-4">Customer Love</p>
+        <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">Real reviews from <span class="gradient-text">real people</span></h2>
+        <div class="flex items-center justify-center gap-2 mt-4">
+          <div class="flex">
+            <iconify-icon icon="lucide:star" class="star"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star"></iconify-icon>
+          </div>
+          <span class="text-white font-bold">4.9</span>
+          <span class="text-dv-gray text-sm">from 12,847 reviews</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="review-card animate-on-scroll stagger-1 bg-dv-dark-elevated rounded-2xl p-7 border border-white/5">
+          <div class="flex items-center gap-1 mb-4">
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+          </div>
+          <p class="text-white/90 text-sm leading-relaxed mb-6">"Honestly shocked by the quality. The earbuds sound better than my $150 pair. Shipping took 10 days to the US which was faster than expected. Will definitely order again!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-dv-orange/20 flex items-center justify-center text-dv-orange font-bold text-sm">JM</div>
+            <div>
+              <p class="text-white text-sm font-semibold">Jake M.</p>
+              <p class="text-dv-gray-light text-xs">Verified Buyer · California</p>
+            </div>
+            <iconify-icon icon="lucide:badge-check" class="text-dv-green text-base ml-auto"></iconify-icon>
+          </div>
+        </div>
+
+        <div class="review-card animate-on-scroll stagger-2 bg-dv-dark-elevated rounded-2xl p-7 border border-white/5">
+          <div class="flex items-center gap-1 mb-4">
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+          </div>
+          <p class="text-white/90 text-sm leading-relaxed mb-6">"Ordered the LED desk lamp and it's gorgeous. The packaging was pristine and it came with a nice thank-you note. My coworkers keep asking where I got it. 10/10 experience."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-dv-orange/20 flex items-center justify-center text-dv-orange font-bold text-sm">SR</div>
+            <div>
+              <p class="text-white text-sm font-semibold">Sarah R.</p>
+              <p class="text-dv-gray-light text-xs">Verified Buyer · London</p>
+            </div>
+            <iconify-icon icon="lucide:badge-check" class="text-dv-green text-base ml-auto"></iconify-icon>
+          </div>
+        </div>
+
+        <div class="review-card animate-on-scroll stagger-3 bg-dv-dark-elevated rounded-2xl p-7 border border-white/5">
+          <div class="flex items-center gap-1 mb-4">
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+            <iconify-icon icon="lucide:star" class="star text-sm"></iconify-icon>
+          </div>
+          <p class="text-white/90 text-sm leading-relaxed mb-6">"Was skeptical at first but the smart watch exceeded all expectations. Battery lasts 5 days, looks premium, and the health tracking is accurate. Best $35 I've ever spent!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-dv-orange/20 flex items-center justify-center text-dv-orange font-bold text-sm">DK</div>
+            <div>
+              <p class="text-white text-sm font-semibold">David K.</p>
+              <p class="text-dv-gray-light text-xs">Verified Buyer · Toronto</p>
+            </div>
+            <iconify-icon icon="lucide:badge-check" class="text-dv-green text-base ml-auto"></iconify-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Reviews -->
+      <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4 animate-on-scroll stagger-4">
+        <div class="relative rounded-2xl overflow-hidden aspect-square group cursor-pointer">
+          <img src="https://picsum.photos/seed/review-photo-1/400/400.jpg" alt="Review" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <iconify-icon icon="lucide:expand" class="text-white text-2xl"></iconify-icon>
+          </div>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden aspect-square group cursor-pointer">
+          <img src="https://picsum.photos/seed/review-photo-2/400/400.jpg" alt="Review" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <iconify-icon icon="lucide:expand" class="text-white text-2xl"></iconify-icon>
+          </div>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden aspect-square group cursor-pointer">
+          <img src="https://picsum.photos/seed/review-photo-3/400/400.jpg" alt="Review" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <iconify-icon icon="lucide:expand" class="text-white text-2xl"></iconify-icon>
+          </div>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden aspect-square group cursor-pointer">
+          <img src="https://picsum.photos/seed/review-photo-4/400/400.jpg" alt="Review" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <iconify-icon icon="lucide:expand" class="text-white text-2xl"></iconify-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="py-24 md:py-32 bg-dv-dark">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-16 animate-on-scroll">
+        <p class="text-dv-orange text-sm font-semibold uppercase tracking-wider mb-4">FAQ</p>
+        <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight">Got questions?</h2>
+      </div>
+
+      <div class="space-y-3" id="faq-container">
+        <!-- FAQ items injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="py-24 md:py-32 bg-dv-black relative overflow-hidden">
+    <div class="absolute inset-0">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-dv-orange/10 rounded-full blur-[150px]"></div>
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto px-6 text-center animate-on-scroll">
+      <div class="inline-flex items-center gap-2 bg-dv-orange/10 border border-dv-orange/20 rounded-full px-4 py-1.5 mb-6">
+        <iconify-icon icon="lucide:zap" class="text-dv-orange text-sm"></iconify-icon>
+        <span class="text-dv-orange text-xs font-semibold uppercase tracking-wide">Limited Time Offer</span>
+      </div>
+      <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">Don't miss out on<br><span class="gradient-text">these deals</span></h2>
+      <p class="text-dv-gray text-lg max-w-lg mx-auto mb-10">Join 50,000+ smart shoppers who save big on trending products every day. Prices go up when the sale ends.</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#products" class="group bg-dv-orange hover:bg-dv-orange-light text-white font-bold text-lg px-10 py-4 rounded-full transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(249,115,22,0.4)] flex items-center gap-2">
+          Shop the Sale
+          <iconify-icon icon="lucide:arrow-right" class="text-xl group-hover:translate-x-1 transition-transform"></iconify-icon>
+        </a>
+      </div>
+      <div class="flex items-center justify-center gap-6 mt-8 text-dv-gray text-xs">
+        <span class="flex items-center gap-1.5"><iconify-icon icon="lucide:truck" class="text-dv-orange"></iconify-icon> Free Shipping</span>
+        <span class="flex items-center gap-1.5"><iconify-icon icon="lucide:shield-check" class="text-dv-orange"></iconify-icon> Buyer Protection</span>
+        <span class="flex items-center gap-1.5"><iconify-icon icon="lucide:credit-card" class="text-dv-orange"></iconify-icon> Secure Pay</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-16 bg-dv-dark border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+        <div>
+          <h4 class="text-white text-sm font-bold uppercase tracking-wider mb-5">Shop</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">New Arrivals</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Best Sellers</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Sale</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Gift Cards</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white text-sm font-bold uppercase tracking-wider mb-5">Support</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Help Center</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Track Order</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Returns</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white text-sm font-bold uppercase tracking-wider mb-5">Company</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">About Us</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Blog</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Careers</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Affiliate Program</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white text-sm font-bold uppercase tracking-wider mb-5">Legal</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Terms of Service</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Refund Policy</a></li>
+            <li><a href="#" class="text-dv-gray text-sm hover:text-white transition-colors">Shipping Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 bg-dv-orange rounded-lg flex items-center justify-center">
+            <iconify-icon icon="lucide:package" class="text-white text-sm"></iconify-icon>
+          </div>
+          <span class="text-white font-extrabold">Drop<span class="text-dv-orange">Vault</span></span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-dv-gray-light text-xs">We accept:</span>
+          <div class="flex items-center gap-2">
+            <div class="bg-white/5 rounded px-2 py-1"><iconify-icon icon="logos:visa" class="text-xl"></iconify-icon></div>
+            <div class="bg-white/5 rounded px-2 py-1"><iconify-icon icon="logos:mastercard" class="text-xl"></iconify-icon></div>
+            <div class="bg-white/5 rounded px-2 py-1"><iconify-icon icon="cib:apple-pay" class="text-xl text-white"></iconify-icon></div>
+            <div class="bg-white/5 rounded px-2 py-1"><iconify-icon icon="logos:paypal" class="text-xl"></iconify-icon></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-5">
+          <a href="#" class="text-dv-gray hover:text-white transition-colors"><iconify-icon icon="mdi:instagram" class="text-xl"></iconify-icon></a>
+          <a href="#" class="text-dv-gray hover:text-white transition-colors"><iconify-icon icon="mdi:twitter" class="text-xl"></iconify-icon></a>
+          <a href="#" class="text-dv-gray hover:text-white transition-colors"><iconify-icon icon="mdi:tiktok" class="text-xl"></iconify-icon></a>
+          <a href="#" class="text-dv-gray hover:text-white transition-colors"><iconify-icon icon="mdi:facebook" class="text-xl"></iconify-icon></a>
+        </div>
+      </div>
+      <p class="text-dv-gray-light/40 text-xs text-center mt-8">© 2025 DropVault. All rights reserved. This is a demo landing page.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ====== PRODUCT DATA ======
+    const products = [
+      { name: 'Smart Watch Pro', price: 34.99, originalPrice: 89.99, discount: 61, rating: 4.8, reviews: 1243, seed: 'smartwatch-pro-1', badge: 'Best Seller' },
+      { name: 'LED Desk Lamp', price: 19.99, originalPrice: 49.99, discount: 60, rating: 4.9, reviews: 876, seed: 'led-lamp-2', badge: 'Hot' },
+      { name: 'Portable Blender', price: 24.99, originalPrice: 59.99, discount: 58, rating: 4.7, reviews: 2104, seed: 'blender-port-3', badge: null },
+      { name: 'Phone Tripod Stand', price: 12.99, originalPrice: 29.99, discount: 57, rating: 4.6, reviews: 543, seed: 'tripod-phone-4', badge: null },
+      { name: 'Wireless Charging Pad', price: 14.99, originalPrice: 39.99, discount: 63, rating: 4.8, reviews: 1587, seed: 'charger-pad-5', badge: 'New' },
+      { name: 'Posture Corrector', price: 16.99, originalPrice: 44.99, discount: 62, rating: 4.5, reviews: 921, seed: 'posture-corr-6', badge: null },
+      { name: 'Mini Projector HD', price: 49.99, originalPrice: 129.99, discount: 62, rating: 4.7, reviews: 678, seed: 'projector-mini-7', badge: 'Trending' },
+      { name: 'Silicone Ice Mold Set', price: 9.99, originalPrice: 24.99, discount: 60, rating: 4.9, reviews: 3341, seed: 'ice-mold-8', badge: null },
+    ];
+
+    // Render products
+    const productGrid = document.getElementById('product-grid');
+    products.forEach((p, i) => {
+      const stars = Array.from({length: 5}, (_, si) =>
+        si < Math.floor(p.rating)
+          ? '<iconify-icon icon="lucide:star" class="star text-xs"></iconify-icon>'
+          : '<iconify-icon icon="lucide:star" class="star-empty text-xs"></iconify-icon>'
+      ).join('');
+
+      const badgeHtml = p.badge ? `<span class="absolute top-3 left-3 bg-dv-orange text-white text-[10px] font-bold px-2.5 py-1 rounded-full z-10">${p.badge}</span>` : '';
+
+      productGrid.innerHTML += `
+        <div class="product-card animate-on-scroll stagger-${(i % 4) + 1} group cursor-pointer">
+          <div class="relative mb-3 rounded-2xl overflow-hidden aspect-square bg-dv-dark-card">
+            ${badgeHtml}
+            <img src="https://picsum.photos/seed/${p.seed}/500/500.jpg" alt="${p.name}" class="product-img w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+            <button onclick="event.stopPropagation(); showToast('Added to wishlist!')" class="absolute top-3 right-3 w-9 h-9 bg-black/40 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/60 transition-colors z-10">
+              <iconify-icon icon="lucide:heart" class="text-white text-sm"></iconify-icon>
+            </button>
+            <button onclick="event.stopPropagation(); addToCart('${p.name.replace(/'/g, "\\'")}', ${p.price}, '${p.seed}')" class="quick-add absolute bottom-3 left-3 right-3 py-2.5 bg-dv-orange hover:bg-dv-orange-light rounded-xl text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 z-10">
+              <iconify-icon icon="lucide:shopping-bag" class="text-base"></iconify-icon> Add to Cart
+            </button>
+          </div>
+          <div class="px-1">
+            <div class="flex items-center gap-1 mb-1">${stars}<span class="text-dv-gray-light text-[11px] ml-1">(${p.reviews.toLocaleString()})</span></div>
+            <h3 class="text-white text-sm font-bold truncate">${p.name}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-white text-base font-extrabold">$${p.price}</span>
+              <span class="text-dv-gray-light text-xs line-through">$${p.originalPrice}</span>
+              <span class="bg-dv-red/15 text-dv-red text-[10px] font-bold px-1.5 py-0.5 rounded">-${p.discount}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // ====== FAQ DATA ======
+    const faqs = [
+      { q: 'How long does shipping take?', a: 'Standard shipping takes 7-15 business days depending on your location. We ship from our fulfillment centers worldwide to get your order to you as fast as possible. Tracking is provided for every order.' },
+      { q: 'Is the checkout secure?', a: 'Absolutely! We use 256-bit SSL encryption and partner with trusted payment processors including Stripe and PayPal. Your credit card information is never stored on our servers.' },
+      { q: 'What if I want to return my order?', a: 'We offer a hassle-free 30-day return policy. If you\'re not 100% satisfied, simply contact our support team and we\'ll arrange a full refund or exchange. No questions asked.' },
+      { q: 'Are the products good quality?', a: 'We personally vet every product before listing it. Each item goes through quality control checks. Our 4.9/5 average rating from 12,000+ reviews speaks for itself.' },
+      { q: 'Do you ship to my country?', a: 'We ship to over 150 countries worldwide with free shipping on all orders. If your country isn\'t supported at checkout, contact us and we\'ll try to make it work!' },
+      { q: 'How can I track my order?', a: 'Once your order ships, you\'ll receive an email with a tracking number. You can also track your order anytime through our Help Center using your order number and email.' },
+    ];
+
+    const faqContainer = document.getElementById('faq-container');
+    faqs.forEach((f, i) => {
+      faqContainer.innerHTML += `
+        <div class="animate-on-scroll stagger-${Math.min(i + 1, 5)} faq-item bg-dv-dark-elevated rounded-xl border border-white/5 overflow-hidden">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-5 text-left group">
+            <span class="text-white text-sm font-semibold pr-4">${f.q}</span>
+            <iconify-icon icon="lucide:chevron-down" class="text-dv-gray text-lg flex-shrink-0 transition-transform duration-300 faq-icon"></iconify-icon>
+          </button>
+          <div class="faq-answer max-h-0 overflow-hidden transition-all duration-400" style="transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+            <p class="px-5 pb-5 text-dv-gray text-sm leading-relaxed">${f.a}</p>
+          </div>
+        </div>
+      `;
+    });
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const icon = item.querySelector('.faq-icon');
+      const isOpen = answer.style.maxHeight && answer.style.maxHeight !== '0px';
+
+      // Close all
+      document.querySelectorAll('.faq-answer').forEach(a => a.style.maxHeight = '0px');
+      document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = 'rotate(0deg)');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('border-dv-orange/30'));
+
+      if (!isOpen) {
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+        icon.style.transform = 'rotate(180deg)';
+        item.classList.add('border-dv-orange/30');
+      }
+    }
+
+    // ====== CART SYSTEM ======
+    let cart = [];
+
+    function addToCart(name, price, seed) {
+      const existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ name, price, seed, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`${name} added to cart!`);
+    }
+
+    function removeFromCart(name) {
+      cart = cart.filter(item => item.name !== name);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      document.getElementById('cart-count').textContent = count;
+      document.querySelectorAll('.mobile-cart-count').forEach(el => el.textContent = count);
+
+      const emptyEl = document.getElementById('cart-empty');
+      const listEl = document.getElementById('cart-list');
+      const footerEl = document.getElementById('cart-footer');
+
+      if (cart.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        footerEl.classList.add('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        footerEl.classList.remove('hidden');
+
+        listEl.innerHTML = cart.map(item => `
+          <div class="flex gap-3 items-center bg-dv-dark-card rounded-xl p-3">
+            <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
+              <img src="https://picsum.photos/seed/${item.seed}/100/100.jpg" alt="" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-white text-sm font-semibold truncate">${item.name}</p>
+              <p class="text-dv-gray text-xs">Qty: ${item.qty} × $${item.price}</p>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <p class="text-white text-sm font-bold">$${(item.price * item.qty).toFixed(2)}</p>
+              <button onclick="removeFromCart('${item.name.replace(/'/g, "\\'")}')" class="text-dv-gray-light hover:text-dv-red text-xs transition-colors mt-1">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+      }
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const overlay = document.getElementById('cart-overlay');
+      const isOpen = !sidebar.classList.contains('translate-x-full');
+
+      if (isOpen) {
+        sidebar.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      } else {
+        sidebar.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    // ====== MOBILE MENU ======
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-overlay');
+      menu.classList.toggle('open');
+      overlay.classList.toggle('hidden');
+      document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+    }
+
+    // ====== TOAST ======
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast bg-dv-dark-card border border-white/10 rounded-xl px-5 py-3.5 flex items-center gap-3 shadow-2xl max-w-sm';
+      toast.innerHTML = `
+        <div class="w-6 h-6 bg-dv-orange/20 rounded-full flex items-center justify-center flex-shrink-0">
+          <iconify-icon icon="lucide:check" class="text-dv-orange text-sm"></iconify-icon>
+        </div>
+        <p class="text-white text-sm font-medium">${message}</p>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ====== COUNTDOWN TIMER ======
+    let totalSeconds = 2 * 3600 + 47 * 60 + 33;
+    function updateCountdown() {
+      totalSeconds--;
+      if (totalSeconds <= 0) totalSeconds = 3 * 3600;
+      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('countdown').textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateCountdown, 1000);
+
+    // ====== SCROLL ANIMATIONS ======
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+    // ====== NAV SCROLL EFFECT ======
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.08)';
+      } else {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.03)';
+      }
+    });
+  </script>
+</body>
+</html>
